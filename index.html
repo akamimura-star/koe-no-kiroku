@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#164f46">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="こえの記録">
+  <meta name="description" content="「記録」の発話から、時刻と内容を声で残す介護メモです。">
+  <meta name="robots" content="noindex,nofollow">
+  <title>こえの記録</title>
+  <style>
+    :root{color-scheme:light;--ink:#164f46;--muted:#65716e;--line:#d5ddda;--mint:#f0f7f4;--danger:#a53532;--focus:#217b6c;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:#fff;font-size:16px;font-synthesis:none}
+    .form-actions[hidden]{display:none}
+    .voice-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .voice-quick-actions .button{min-height:48px;padding:8px 10px;font-size:15px}
+    .voice-quick-actions .danger-btn{background:#fff;border:1px solid #c98a86;color:var(--danger)}
+    .voice-quick-actions .danger-btn:hover:not(:disabled){background:#fdf2f2}
+    @media(max-width:680px){.voice-quick-actions{gap:8px}.voice-quick-actions .button{font-size:14px;padding:8px 6px}}.voice-panel[data-state="reconnecting"] .status-dot{background:#b18122}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:4px}button,input,textarea{touch-action:manipulation}button{border:0}button:disabled{opacity:.43}h1,h2,h3,p{margin:0}.symbols{position:absolute;width:0;height:0;overflow:hidden}.icon{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;width:24px;height:24px}.app-shell{max-width:1504px;margin:auto;padding:30px 32px max(24px,env(safe-area-inset-bottom))}.app-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 4px 25px;border-bottom:1px solid #a4b2ad}.brand{display:flex;align-items:center;gap:23px}.brand-icon{width:57px;height:74px;stroke-width:1.45}.brand h1{font-size:clamp(32px,4vw,54px);line-height:1.2;font-weight:750;letter-spacing:.015em}.brand p{font-size:21px;line-height:1.6;margin-top:4px;letter-spacing:.04em}.header-meta{text-align:right}.today{font-size:22px;font-weight:650;white-space:nowrap;display:block}.auth-status{display:inline-flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:flex-end}.user-badge{display:inline-block;font-size:13px;color:var(--ink);background:var(--mint);border:1px solid #c7dad2;padding:4px 10px;border-radius:999px;max-width:100%;overflow-wrap:anywhere}.switch-btn{font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 10px}.switch-btn:hover{background:#f4f7f5}.setup-gate{max-width:480px;margin:40px auto;padding:26px 22px;border:1px solid var(--line);border-radius:14px;background:var(--mint)}.setup-gate[hidden]{display:none}.setup-gate h2{font-size:23px;margin-bottom:8px}.setup-gate>p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:18px}.setup-field{margin-bottom:14px}.setup-field label{font-size:15px;margin-bottom:4px}.setup-error{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#fff6eb;border:1px solid #d8a86a;color:#6b491e;font-size:14px}.setup-error[hidden]{display:none}.setup-actions{margin-top:16px}.setup-actions .button{width:100%}.workspace{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:32px;margin-top:28px;margin-bottom:28px}.workspace[hidden]{display:none}.entry{min-width:0;padding:0 0 0 4px}.workspace h2{font-size:32px;font-weight:750;line-height:1.4;letter-spacing:.02em;margin-bottom:20px}.voice-panel{background:var(--mint);border-radius:12px;padding:24px 26px 17px}.mic-status{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;min-height:30px}.status-dot{display:block;width:13px;height:13px;flex:0 0 13px;border-radius:50%;background:#939b98}.voice-panel[data-state="listening"] .status-dot,.voice-panel[data-state="recording"] .status-dot{background:#c65d3b;animation:breathe 1.4s infinite}.voice-panel[data-state="starting"] .status-dot,.voice-panel[data-state="stopping"] .status-dot{background:#b18122}.voice-panel>p:nth-child(2){font-size:18px;line-height:1.85;margin:9px 0 18px}.button{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:11px 22px;border-radius:9px;font-size:18px;font-weight:650;line-height:1.4;transition:background-color .15s,color .15s}.primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}.primary:hover:not(:disabled){background:#0c3f36}.secondary{background:#fff;border:1px solid #9eaaa5;color:var(--ink)}.secondary:hover:not(:disabled){background:#f4f7f5}.mic-button{width:100%;min-height:72px;font-size:25px}.mic-button .icon{width:30px;height:36px;stroke-width:1.6}.alternate-actions{display:flex;justify-content:space-around;gap:16px;margin-top:7px}.text-button{background:transparent;color:var(--ink);font-size:18px;line-height:1.6;padding:10px 12px;font-weight:650;min-height:46px;border-radius:6px}.text-button:hover:not(:disabled){background:#e1ede6}.voice-hint{margin:12px 0 18px;font-size:15px;line-height:1.8;color:var(--muted)}.notice{padding:12px 14px;border-left:3px solid #478c79;background:#f1f7f3;margin-bottom:17px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}.notice[data-kind="error"],.notice[data-kind="warning"]{background:#fff6eb;border-color:#b57936;color:#6b491e}.notice[hidden]{display:none}.date-time-fields{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}label{display:block;font-size:18px;font-weight:650;line-height:1.6}input,textarea{color:#183c35;background:#fff;border:1px solid #9eaaa5;border-radius:7px;width:100%;font-size:18px;line-height:1.6;min-width:0;padding:10px 13px;box-shadow:none}input{display:block;height:51px;margin-top:5px}input[type="date"],input[type="time"]{appearance:none;-webkit-appearance:none}input:disabled,textarea:read-only{background:#f5f8f6;color:#29483e;opacity:1}textarea{resize:vertical;min-height:138px;max-height:450px;display:block}textarea::placeholder{color:#838b86}.body-label{margin:13px 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.label-aside{font-size:14px;font-weight:400;color:var(--muted)}.form-actions{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;margin-top:18px}.history{border-left:1px solid #c7d0cb;padding-left:32px;display:flex;flex-direction:column;min-width:0}.history-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.history-heading h2{margin-bottom:0}.history-meta{display:flex;align-items:center;gap:10px}.history-meta>span{color:var(--muted);font-size:20px;white-space:nowrap}.refresh-button{font-size:14px;padding:6px 12px;min-height:38px;border:1px solid #c7d0cb;border-radius:7px}.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:55px 8px 90px;min-height:360px}.empty-state[hidden]{display:none}.document-icon{width:94px;height:115px;stroke-width:1.2;color:#919b95;margin-bottom:24px}.empty-state h3{font-size:23px;line-height:1.8;font-weight:650}.empty-state p{font-size:17px;line-height:1.9;color:var(--muted);margin-top:8px}.history-footer{margin-top:24px}.export-button{width:100%;min-height:52px}.history-footer p{font-size:14px;line-height:1.8;margin-top:10px;color:var(--muted)}.record-list{display:flex;flex-direction:column;margin-top:10px;max-height:590px;overflow:auto;overscroll-behavior:contain}.record-item{padding:22px 1px;border-bottom:1px solid var(--line)}.record-meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.record-time{font-size:25px;line-height:1.4;font-weight:700}.record-date,.record-source,.record-author{font-size:14px;color:var(--muted)}.record-author{background:var(--mint);color:var(--ink);padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px}.record-source{margin-left:auto}.record-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.9;color:#29483e;margin-top:9px}.record-actions{display:flex;gap:8px;margin-top:10px}.record-actions .text-button{font-size:14px;font-weight:500;min-height:40px;padding:5px 12px;color:var(--muted)}.record-actions .delete-button{margin-left:auto;color:#8b4741}.app-footer{border-top:1px solid #a4b2ad;padding:17px 4px 0;color:#61706a;font-size:14px;line-height:1.9}.app-footer p:first-child{font-weight:600;color:#485e53}.app-footer p+p{margin-top:2px}@keyframes breathe{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    @media(min-width:1400px){.workspace h2{font-size:36px}.voice-panel{padding:26px 30px 18px}.voice-panel>p:nth-child(2){font-size:20px}.mic-status{font-size:23px}.mic-button{font-size:27px;min-height:76px}.text-button{font-size:20px}.empty-state h3{font-size:27px}.empty-state p{font-size:19px}label{font-size:20px}.button{font-size:20px}.mic-button{font-size:27px}textarea{min-height:148px}.voice-hint{font-size:16px}}
+    @media(max-width:900px){.app-shell{padding:24px}.today{font-size:17px}.brand-icon{width:42px;height:59px}.brand{gap:15px}.brand p{font-size:17px}.workspace{gap:24px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.history{padding-left:24px}.workspace h2{font-size:25px}.voice-panel{padding:18px 17px 10px}.voice-panel>p:nth-child(2){font-size:16px}.mic-button{font-size:20px;min-height:64px}.alternate-actions{gap:8px}.text-button{font-size:16px;padding-inline:8px}.mic-status{font-size:18px}.empty-state h3{font-size:20px}.empty-state p{font-size:16px}.date-time-fields{gap:12px}.form-actions{gap:12px}.button{font-size:17px;padding-inline:12px}.mic-button{font-size:20px}}
+    @media(max-width:680px){.app-shell{padding:22px max(20px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom))}.app-header{display:block;padding:0 0 20px}.header-meta{text-align:left;margin-top:12px}.auth-status{justify-content:flex-start}.brand{gap:14px}.brand h1{font-size:34px}.brand p{font-size:16px;letter-spacing:0}.brand-icon{width:42px;height:60px}.today{font-size:14px;color:var(--muted);font-weight:500}.workspace{display:block;margin-top:22px}.entry{padding:0}.workspace h2{font-size:26px;margin-bottom:16px}.voice-panel{padding:20px 17px 12px}.mic-status{font-size:18px}.voice-panel>p:nth-child(2){font-size:16px;line-height:1.8;margin-top:10px}.mic-button{min-height:65px;font-size:20px;gap:9px}.mic-button .icon{width:25px;height:31px}.alternate-actions{justify-content:space-between;margin-top:7px}.text-button{font-size:16px}.voice-hint{font-size:14px;margin:12px 0 17px}.date-time-fields{gap:12px;grid-template-columns:1.1fr 1fr}label{font-size:17px}.label-aside{font-size:13px}input,textarea{font-size:16px;padding:10px 9px}input{height:50px}textarea{min-height:148px}.form-actions{gap:12px}.button{min-height:52px;font-size:17px}.mic-button{min-height:65px;font-size:20px}.history{border-left:0;border-top:1px solid #bdc9c2;margin-top:34px;padding:26px 0 0}.history-heading h2{margin-bottom:0}.history-meta>span{font-size:17px}.empty-state{min-height:220px;padding:35px 8px 25px}.document-icon{width:62px;height:76px;margin-bottom:17px}.empty-state h3{font-size:21px}.empty-state p{font-size:16px}.history-footer{margin-top:20px}.history-footer p{font-size:14px}.record-list{max-height:none}.record-time{font-size:23px}.app-footer{font-size:13px;padding-top:17px}.record-actions .text-button{font-size:15px;min-height:44px}}
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h8M8 19h4"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="icon brand-icon" aria-hidden="true"><use href="#icon-mic"/></svg>
+        <div><h1>こえの記録</h1><p>時刻と内容を、声で残す。</p></div>
+      </div>
+      <div class="header-meta">
+        <time id="today" class="today"></time>
+        <div id="auth-status" class="auth-status" hidden>
+          <span id="user-badge" class="user-badge"></span>
+          <button id="switch-user-button" class="switch-btn" type="button">入力者を変更</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 初回のみ表示：入力者名＋合言葉（localStorageに自動保存） -->
+    <section id="setup-gate" class="setup-gate">
+      <h2>利用設定（初回のみ）</h2>
+      <p>入力者名と合言葉を入力してください。この端末に保存されるため、次回からは入力不要ですぐ使えます。</p>
+      <form id="setup-form" novalidate>
+        <div class="setup-field">
+          <label for="setup-author">入力者名</label>
+          <input id="setup-author" type="text" maxlength="60" placeholder="例：上村" autocomplete="name" required>
+        </div>
+        <div class="setup-field">
+          <label for="setup-passcode">合言葉（パスコード）</label>
+          <input id="setup-passcode" type="password" placeholder="共有された合言葉を入力" autocomplete="current-password">
+        </div>
+        <div id="setup-error" class="setup-error" hidden></div>
+        <div class="setup-actions">
+          <button id="setup-submit" class="button primary" type="submit">保存して始める</button>
+        </div>
+      </form>
+    </section>
+
+    <main id="workspace" class="workspace" hidden>
+      <section class="entry" aria-labelledby="entry-title">
+        <h2 id="entry-title">新しい記録</h2>
+        <div class="voice-panel" id="voice-panel">
+          <p class="mic-status" id="mic-status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="mic-label">マイクは停止中</span></p>
+          <p id="voice-instruction">「記録」と話してから、内容を続けてください。</p>
+          <button id="mic-button" class="button primary mic-button" type="button">
+            <svg class="icon" aria-hidden="true"><use id="mic-use" href="#icon-mic"/></svg><span id="mic-button-text">音声待機を始める</span>
+          </button>
+          <div class="voice-quick-actions" aria-label="ボタン操作">
+            <button id="voice-start-btn" class="button secondary" type="button">入力開始</button>
+            <button id="voice-save-btn" class="button primary" type="button" disabled>保存</button>
+            <button id="voice-discard-btn" class="button danger-btn" type="button" disabled>途中削除</button>
+          </div>
+          <div class="alternate-actions">
+            <button id="manual-button" class="text-button" type="button">手入力で記録</button>
+            <button id="demo-button" class="text-button" type="button">例で試す</button>
+          </div>
+        </div>
+        <p class="voice-hint">音声（「記録」→「記録終了」／「削除」）でも、上のボタン（入力開始・保存・途中削除）でも操作できます。</p>
+        <p id="notice" class="notice" role="status" hidden></p>
+
+        <form id="record-form" novalidate hidden>
+          <div class="date-time-fields">
+            <label for="note-date">日付<input id="note-date" name="date" type="date" min="0001-01-01" max="9999-12-31" required></label>
+            <label for="note-time">時刻 <span class="label-aside">日本時間</span><input id="note-time" name="time" type="time" step="60" required></label>
+          </div>
+          <label class="body-label" for="note-text">記録内容 <span id="draft-source" class="label-aside"></span></label>
+          <textarea id="note-text" name="text" rows="5" maxlength="10000" placeholder="話した内容がここに表示されます。" required></textarea>
+          <div class="form-actions">
+            <button id="clear-button" type="button" class="button secondary" disabled>クリア</button>
+            <button id="save-button" type="submit" class="button primary" disabled>確認して保存</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="history" aria-labelledby="history-title">
+        <div class="history-heading">
+          <h2 id="history-title">今日の記録</h2>
+          <div class="history-meta">
+            <span id="record-count">0件</span>
+            <button id="refresh-button" class="text-button refresh-button" type="button">更新</button>
+          </div>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <svg class="icon document-icon" aria-hidden="true"><use href="#icon-document"/></svg>
+          <h3>読み込み中…</h3>
+          <p>スプレッドシートから今日の記録を取得しています。</p>
+        </div>
+        <div id="record-list" class="record-list"></div>
+        <div class="history-footer">
+          <button id="export-button" class="button secondary export-button" type="button" disabled>CSVを書き出す</button>
+          <p>Googleスプレッドシートの日付別シートに保存し、日本時間の今日の分を表示します。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>スプレッドシート連携版（日付別シート保存）</p>
+      <p>音声認識では、待機中の音声もブラウザ提供元へ送信される場合があります。</p>
+      <p>画面を表示した状態でご利用ください。音声そのものはこのアプリにもスプレッドシートにも保存しません。</p>
+    </footer>
+    <noscript>このアプリを使うには、ブラウザのJavaScriptを有効にしてください。</noscript>
+  </div>
+
+  <script>
+    /* ============================================================
+     * ★ 初期設定（公開前にここ1か所だけ書き換えてください）
+     * ============================================================ */
+    const APP_CONFIG = {
+      // GAS（Code.gs）を「ウェブアプリ / アクセスできるユーザー：全員」でデプロイしたURL
+      GAS_API_URL: 'https://script.google.com/macros/s/AKfycbyWViTSGR2AbEK0ZMah8nETLN4mnf4c37hG1vQuOLCNLlp353pLpu7YRigj0NcOov81/exec',
+    };
+
+    /* ============================================================
+     * speech-core.mjs（Codexデモの音声認識ステートマシンをそのまま保持）
+     * ============================================================ */
+    const START_WORDS = ["記録", "きろく", "キロク"];
+    const END_WORDS = new Set(["記録終了", "きろくしゅうりょう", "キロクシュウリョウ"]);
+    const DISCARD_WORDS = new Set(["削除", "さくじょ", "サクジョ"]);
+    const DECORATIONS = /[\s。、，．,.!?！？:：;；「」『』（）()【】"'“”‘’]/gu;
+    const LEADING_DECORATIONS = /^[\s。、，．,.!?！？:：;；「」『』（）()【】"'“”‘’]+/u;
+
+    function isEndCommand(transcript) {
+      return END_WORDS.has(transcript.replace(DECORATIONS, ""));
+    }
+
+    function startMatch(transcript) {
+      if (isEndCommand(transcript)) return null;
+      const normalizedBeginning = transcript.replace(LEADING_DECORATIONS, "");
+      const word = START_WORDS.find((candidate) => normalizedBeginning.startsWith(candidate));
+      if (!word) return null;
+      return { rawSuffix: normalizedBeginning.slice(word.length) };
+    }
+
+    function emptySnapshot() {
+      return {
+        phase: "waiting",
+        text: "",
+        capturedAt: null,
+        hasInterim: false,
+        triggerCandidate: false,
+        rawAfterTrigger: "",
+      };
+    }
+
+    function bodyFrom(results, startIndex, firstMatch, allowEndSuffix = false) {
+      const textParts = [];
+      const rawParts = [];
+      let hasInterim = false;
+      let endIndex = null;
+      let discard = false;
+
+      for (let index = startIndex; index < results.length; index += 1) {
+        const result = results[index];
+
+        if (index > startIndex && result.isFinal) {
+          discard = DISCARD_WORDS.has(result.transcript.replace(DECORATIONS, ""));
+          if (discard || isEndCommand(result.transcript)) {
+            rawParts.push(result.transcript);
+            endIndex = index;
+            break;
+          }
+        }
+
+        let rawText = index === startIndex ? firstMatch.rawSuffix : result.transcript;
+        rawParts.push(rawText);
+        hasInterim ||= !result.isFinal;
+        if (allowEndSuffix && result.isFinal) {
+          const boundary = [...rawText.matchAll(/[。.!?！？、,，\n]/gu)]
+            .find(({ index }) => isEndCommand(rawText.slice(index + 1)));
+          if (isEndCommand(rawText) || boundary) {
+            rawText = boundary ? rawText.slice(0, boundary.index + 1) : "";
+            endIndex = index;
+          }
+        }
+        const text = (index === startIndex
+          ? rawText.replace(LEADING_DECORATIONS, "")
+          : rawText).trim();
+        if (text) textParts.push(text);
+        if (endIndex !== null) break;
+      }
+
+      return {
+        text: textParts.join("\n"),
+        rawAfterTrigger: rawParts.join("\n"),
+        hasInterim,
+        endIndex,
+        discard,
+      };
+    }
+
+    class CareSpeechSession {
+      constructor({ now = () => Date.now(), allowEndSuffix = false } = {}) {
+        if (typeof now !== "function") throw new TypeError("now must be a function");
+        this._now = now;
+        this._allowEndSuffix = allowEndSuffix;
+        this._candidate = null;
+        this._trigger = null;
+        this._manuallyEnded = false;
+        this._voiceEnded = false;
+        this._snapshot = emptySnapshot();
+      }
+
+      update(results) {
+        if (!Array.isArray(results)) throw new TypeError("results must be an array");
+        const slots = results.map((result) => ({
+          transcript: typeof result?.transcript === "string" ? result.transcript : "",
+          isFinal: result?.isFinal === true,
+        }));
+
+        if (!this._trigger) {
+          const finalIndex = slots.findIndex((result) => result.isFinal && startMatch(result.transcript));
+
+          if (finalIndex !== -1) {
+            const capturedAt = this._candidate?.index === finalIndex
+              ? this._candidate.capturedAt
+              : this._timestamp();
+            this._trigger = { index: finalIndex, capturedAt };
+            this._candidate = null;
+          } else {
+            const candidateIndex = slots.findIndex((result) => !result.isFinal && startMatch(result.transcript));
+            if (candidateIndex === -1) {
+              this._candidate = null;
+              this._snapshot = {
+                ...emptySnapshot(),
+                phase: this._manuallyEnded ? "ended" : "waiting",
+              };
+              return this.snapshot();
+            }
+
+            if (this._candidate?.index !== candidateIndex) {
+              this._candidate = { index: candidateIndex, capturedAt: this._timestamp() };
+            }
+            const body = bodyFrom(slots, candidateIndex, startMatch(slots[candidateIndex].transcript));
+            this._snapshot = {
+              phase: this._manuallyEnded ? "ended" : "waiting",
+              text: body.text,
+              capturedAt: null,
+              hasInterim: body.hasInterim,
+              triggerCandidate: true,
+              rawAfterTrigger: body.rawAfterTrigger,
+            };
+            return this.snapshot();
+          }
+        }
+
+        const anchor = slots[this._trigger.index];
+        const match = anchor?.isFinal ? startMatch(anchor.transcript) : null;
+        if (!match) {
+          return this.snapshot();
+        }
+
+        const body = bodyFrom(slots, this._trigger.index, match, this._allowEndSuffix);
+        this._voiceEnded ||= body.endIndex !== null;
+        this._snapshot = {
+          phase: this._manuallyEnded || this._voiceEnded ? "ended" : "recording",
+          text: body.text,
+          capturedAt: this._trigger.capturedAt,
+          hasInterim: body.hasInterim,
+          triggerCandidate: false,
+          rawAfterTrigger: body.rawAfterTrigger,
+          ...(body.endIndex !== null ? { endIndex: body.endIndex, discard: body.discard } : {}),
+        };
+        return this.snapshot();
+      }
+
+      finish() {
+        this._manuallyEnded = true;
+        this._snapshot = { ...this._snapshot, phase: "ended" };
+        return this.snapshot();
+      }
+
+      snapshot() {
+        return { ...this._snapshot };
+      }
+
+      _timestamp() {
+        return new Date(this._now()).toISOString();
+      }
+    }
+
+    /* ============================================================
+     * records.mjs（日付・時刻・バリデーション・CSV出力）
+     * ============================================================ */
+    const SOURCES = new Set(['voice', 'manual', 'demo']);
+    const STORAGE_KEYS = {
+      AUTHOR: 'koe-care-notes:author:v1',
+      PASSCODE: 'koe-care-notes:passcode:v1',
+    };
+    const JAPAN_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+
+    function japanNow(instant = Date.now()) {
+      const parts = Object.fromEntries(
+        JAPAN_FORMATTER.formatToParts(new Date(instant))
+          .filter(({ type }) => type !== 'literal')
+          .map(({ type, value }) => [type, value]),
+      );
+      return {
+        date: `${parts.year.padStart(4, '0')}-${parts.month}-${parts.day}`,
+        time: `${parts.hour}:${parts.minute}`,
+      };
+    }
+
+    function formatRecordTime(time) {
+      if (!isValidTime(time)) return '';
+      const [hour, minute] = time.split(':');
+      return `${Number(hour)}時${minute}分`;
+    }
+
+    function isValidDate(date) {
+      if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+      const [year, month, day] = date.split('-').map(Number);
+      if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      return day <= days[month - 1];
+    }
+
+    function isValidTime(time) {
+      return typeof time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+    }
+
+    function isTimestamp(value) {
+      return typeof value === 'string'
+        && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+        && isValidDate(value.slice(0, 10))
+        && isValidTime(value.slice(11, 16))
+        && Number(value.slice(17, 19)) <= 59
+        && Number.isFinite(Date.parse(value));
+    }
+
+    function validateDraft(draft) {
+      if (!draft || !isValidDate(draft.date)) return '正しい日付を入力してください。';
+      if (!isValidTime(draft.time)) return '時刻を00:00〜23:59で入力してください。';
+      if (typeof draft.text !== 'string' || !draft.text.trim()) return '記録内容を入力してください。';
+      if (draft.text.length > 10000) return '記録内容は10,000文字以内で入力してください。';
+      return '';
+    }
+
+    function generateId() {
+      if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+        return globalThis.crypto.randomUUID();
+      }
+      return 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function buildRecord(draft, { id, now = Date.now(), author = '' } = {}) {
+      const error = validateDraft(draft);
+      if (error) throw new TypeError(error);
+      const resolvedId = id ?? generateId();
+      const createdAt = new Date(typeof now === 'function' ? now() : now).toISOString();
+      return {
+        id: resolvedId,
+        date: draft.date,
+        time: draft.time,
+        text: draft.text.trim(),
+        author: author,
+        source: SOURCES.has(draft.source) ? draft.source : 'manual',
+        capturedAt: isTimestamp(draft.capturedAt) ? draft.capturedAt : null,
+        createdAt,
+        updatedAt: createdAt,
+        recordedAt: `${draft.date}T${draft.time}:00+09:00`,
+      };
+    }
+
+    function csvCell(value) {
+      let text = String(value ?? '');
+      if (/^\s*[=+\-@]/u.test(text) || /^[\t\r\n]/u.test(text)) text = `'${text}`;
+      return `"${text.replaceAll('"', '""')}"`;
+    }
+
+    function recordsToCsv(records) {
+      const sourceNames = { voice: '音声', manual: '手入力', demo: 'デモ' };
+      const rows = [
+        ['日付', '時刻', '記録内容', '入力者', '入力方法', '保存日時'],
+        ...records.map(record => [
+          record.date,
+          record.time,
+          record.text,
+          record.author || '',
+          sourceNames[record.source] ?? '手入力',
+          record.createdAt,
+        ]),
+      ];
+      return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    }
+
+    function sortRecords(records) {
+      return [...records].sort((a, b) => {
+        const dateTime = `${b.date}T${b.time}`.localeCompare(`${a.date}T${a.time}`);
+        return dateTime || String(b.createdAt).localeCompare(String(a.createdAt)) || String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    /* ============================================================
+     * GAS JSON API 通信クライアント（CORSプリフライト回避）
+     * ============================================================ */
+    let currentAuthor = '';
+    let currentPasscode = '';
+
+    async function apiCall(action, payload = {}, overridePasscode = null) {
+      if (!APP_CONFIG.GAS_API_URL || APP_CONFIG.GAS_API_URL.startsWith('YOUR_')) {
+        throw new Error('index.html の APP_CONFIG.GAS_API_URL を設定してください。');
+      }
+
+      const res = await fetch(APP_CONFIG.GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action,
+          passcode: overridePasscode !== null ? overridePasscode : currentPasscode,
+          payload,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data || !data.ok) {
+        if (data?.code === 'AUTH_INVALID' && overridePasscode === null) {
+          showSetupGate('合言葉（パスコード）が一致しません。再入力してください。');
+        }
+        throw new Error(data?.error || 'スプレッドシートとの通信に失敗しました。');
+      }
+      return data;
+    }
+
+    /* ============================================================
+     * app.mjs（A案：入力者名＋合言葉 localStorage 永続保存版）
+     * ============================================================ */
+    const $ = id => document.getElementById(id);
+    const ui = Object.fromEntries([
+      'today','auth-status','user-badge','switch-user-button','setup-gate','setup-form',
+      'setup-author','setup-passcode','setup-error','setup-submit','workspace',
+      'entry-title','voice-panel','mic-label','voice-instruction','mic-button',
+      'mic-button-text','mic-use','voice-start-btn','voice-save-btn','voice-discard-btn','manual-button','demo-button','notice','record-form',
+      'note-date','note-time','note-text','draft-source','clear-button','save-button',
+      'record-count','refresh-button','empty-state','record-list','export-button'
+    ].map(id => [id, $(id)]));
+
+    const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
+      timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
+    });
+
+    let storage = null;
+    try { storage = window.localStorage; } catch { storage = null; }
+
+    let records = [];
+    let loadError = '';
+    let isLoading = false;
+    let isMutating = false;
+    let active = null;
+    let stage = 'idle';
+    let editingId = null;
+    let editingOriginalDate = null;
+    let editingExpectedUpdatedAt = null;
+    let source = 'manual';
+    let capturedAt = null;
+    let draftEdited = false;
+    let displayedDate;
+    let wakeLock;
+
+    function showSetupError(msg) {
+      ui['setup-error'].textContent = msg || '';
+      ui['setup-error'].hidden = !msg;
+    }
+
+    function showSetupGate(message = '') {
+      if (active) requestStop('入力者の設定画面へ切り替えました。');
+      ui['workspace'].hidden = true;
+      ui['auth-status'].hidden = true;
+      ui['setup-gate'].hidden = false;
+      ui['setup-author'].value = currentAuthor;
+      ui['setup-passcode'].value = currentPasscode;
+      showSetupError(message);
+    }
+
+    function showWorkspace() {
+      ui['setup-gate'].hidden = true;
+      ui['workspace'].hidden = false;
+      ui['auth-status'].hidden = false;
+      ui['user-badge'].textContent = `入力者：${currentAuthor}`;
+    }
+
+    ui['switch-user-button'].addEventListener('click', () => {
+      showSetupGate('');
+      ui['setup-author'].focus();
+    });
+
+    ui['setup-form'].addEventListener('submit', async event => {
+      event.preventDefault();
+      const author = ui['setup-author'].value.trim();
+      const passcode = ui['setup-passcode'].value;
+      if (!author) {
+        showSetupError('入力者名を入力してください。');
+        return;
+      }
+
+      ui['setup-submit'].disabled = true;
+      ui['setup-submit'].textContent = '確認中…';
+      showSetupError('');
+      try {
+        await apiCall('verifyPasscode', {}, passcode);
+        currentAuthor = author;
+        currentPasscode = passcode;
+        if (storage) {
+          try {
+            storage.setItem(STORAGE_KEYS.AUTHOR, author);
+            storage.setItem(STORAGE_KEYS.PASSCODE, passcode);
+          } catch {}
+        }
+        showWorkspace();
+        await syncRecords(false);
+      } catch (err) {
+        showSetupError(err.message || '接続できませんでした。');
+      } finally {
+        ui['setup-submit'].disabled = false;
+        ui['setup-submit'].textContent = '保存して始める';
+      }
+    });
+
+    function showNotice(text, kind = 'info') {
+      ui.notice.textContent = text || '';
+      ui.notice.dataset.kind = kind;
+      ui.notice.hidden = !ui.notice.textContent;
+    }
+
+    function getDraft() {
+      return {
+        date: ui['note-date'].value,
+        time: ui['note-time'].value,
+        text: ui['note-text'].value,
+        source,
+        capturedAt,
+      };
+    }
+
+    function hasDraft() {
+      return Boolean(ui['note-text'].value || ui['note-date'].value || ui['note-time'].value);
+    }
+
+    function fillTime(instant = Date.now()) {
+      const { date, time } = japanNow(instant);
+      if (!ui['note-date'].value) ui['note-date'].value = date;
+      if (!ui['note-time'].value) ui['note-time'].value = time;
+    }
+
+    function renderControls() {
+      const busy = !!active;
+      const snapshot = active?.core.snapshot();
+      const recording = !!snapshot?.capturedAt;
+      ui['voice-panel'].dataset.state = stage === 'listening' && recording ? 'recording' : stage;
+      const labels = {
+        idle: 'マイクは停止中',
+        starting: 'マイクの開始を待っています',
+        listening: recording ? '内容を聞き取っています' : snapshot?.triggerCandidate ? '開始語を確認しています' : '「記録」の発話を待っています',
+        reconnecting: '音声認識を再接続しています',
+        stopping: '最後の言葉を確認しています',
+      };
+      ui['mic-label'].textContent = labels[stage];
+      ui['mic-button-text'].textContent = stage === 'starting' ? 'マイクを準備中…' : stage === 'stopping' ? '停止しています…' : busy ? '音声待機を止める' : '音声待機を始める';
+      ui['mic-use'].setAttribute('href', busy ? '#icon-stop' : '#icon-mic');
+      ui['mic-button'].disabled = !SpeechAPI || stage === 'starting' || stage === 'stopping' || isMutating;
+      ui['mic-button'].setAttribute('aria-pressed', String(busy));
+      ui['voice-instruction'].textContent = !SpeechAPI
+        ? 'このブラウザでは音声認識を使えません。手入力をご利用ください。'
+        : recording
+          ? '一呼吸置いて、保存するなら「記録終了」、取り消すなら「削除」。'
+          : '「記録」と話し、続けて内容を話してください。';
+      const hasVoiceText = Boolean(ui['note-text'].value.trim());
+      ui['voice-start-btn'].disabled = !SpeechAPI || stage === 'starting' || stage === 'stopping' || isMutating || recording;
+      ui['voice-save-btn'].disabled = !busy || !recording || !hasVoiceText || stage === 'stopping' || isMutating;
+      ui['voice-discard-btn'].disabled = !busy || !recording || stage === 'stopping' || isMutating;
+      ui['manual-button'].disabled = busy || isMutating;
+      ui['demo-button'].disabled = busy || isMutating;
+      ui['clear-button'].disabled = busy || isMutating || !hasDraft();
+      ui['save-button'].disabled = busy || isMutating || !!validateDraft(getDraft());
+      ui['note-date'].disabled = busy || isMutating;
+      ui['note-time'].disabled = busy || isMutating;
+      ui['note-text'].readOnly = busy || isMutating;
+      ui['record-form'].hidden = !hasDraft();
+      ui['record-form'].querySelector('.form-actions').hidden = busy;
+      ui['draft-source'].textContent = source === 'demo' ? '入力例' : busy && snapshot?.hasInterim ? '認識途中・保存前に確認' : '';
+      ui['save-button'].textContent = isMutating ? '保存中…' : (editingId ? '修正を保存' : '確認して保存');
+      ui['entry-title'].textContent = editingId ? '記録を修正' : '新しい記録';
+      ui['refresh-button'].disabled = isLoading || isMutating;
+      for (const button of ui['record-list'].querySelectorAll('[data-record-mutation]')) {
+        button.disabled = busy || isMutating;
+      }
+    }
+
+    function resetDraft() {
+      ui['record-form'].reset();
+      editingId = null;
+      editingOriginalDate = null;
+      editingExpectedUpdatedAt = null;
+      capturedAt = null;
+      source = 'manual';
+      draftEdited = false;
+      renderControls();
+    }
+
+    function restoreDraft(record) {
+      editingId = null;
+      editingOriginalDate = null;
+      editingExpectedUpdatedAt = null;
+      source = record.source || 'voice';
+      capturedAt = record.capturedAt || null;
+      ui['note-date'].value = record.date;
+      ui['note-time'].value = record.time;
+      ui['note-text'].value = record.text;
+      draftEdited = true;
+      renderControls();
+    }
+
+    function canReplaceDraft() {
+      return !hasDraft() || window.confirm('入力中の内容を入れ替えますか？ まだ保存していない内容は消えます。');
+    }
+
+    function applySpeech(entry, snapshot) {
+      if (active !== entry) return;
+      ui['note-text'].value = snapshot.text;
+      if (snapshot.capturedAt) {
+        capturedAt = snapshot.capturedAt;
+        const { date, time } = japanNow(capturedAt);
+        ui['note-date'].value = date;
+        ui['note-time'].value = time;
+      }
+      if (snapshot.text) draftEdited = true;
+      renderControls();
+    }
+
+    function finishSession(entry, message) {
+      if (active !== entry) return;
+      clearTimeout(entry.watchdog);
+      clearTimeout(entry.retry);
+      if (ui['note-text'].value.trim()) fillTime(capturedAt || Date.now());
+      else resetDraft();
+      active = null;
+      stage = 'idle';
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+      renderControls();
+      const draftMessage = ui['note-text'].value.trim() ? ' 途中の内容が残っています。確認して保存できます。' : '';
+      showNotice(message + draftMessage, draftMessage || entry.error ? 'warning' : 'info');
+    }
+
+    function requestStop(reason = '音声待機を停止しました。') {
+      const entry = active;
+      if (!entry || stage === 'stopping') return;
+      entry.stopReason = reason;
+      entry.keepDrain = Boolean(entry.core.snapshot().capturedAt || entry.core.snapshot().triggerCandidate);
+      const recognition = entry.recognition;
+      if (!recognition) { finishSession(entry, reason); return; }
+      stage = 'stopping';
+      clearTimeout(entry.watchdog);
+      renderControls();
+      entry.watchdog = setTimeout(() => {
+        if (active !== entry) return;
+        try { recognition.abort(); } catch {}
+        finishSession(entry, reason);
+      }, 4000);
+      try { recognition.stop(); }
+      catch { finishSession(entry, reason); }
+    }
+
+    const speechErrors = {
+      'not-allowed': 'マイクまたは音声認識の使用が許可されていません。ブラウザのマイク設定をご確認ください。',
+      'service-not-allowed': '音声認識を開始できません。ブラウザと端末の音声認識設定をご確認ください。',
+      'audio-capture': 'マイクを使えません。通話や他のアプリで使用していないかご確認ください。',
+      'network': '音声認識との通信が途切れました。接続を確認してから再開してください。',
+      'language-not-supported': 'この端末の音声認識では日本語を使えません。手入力をご利用ください。',
+      'aborted': '音声入力が中断されました。',
+    };
+
+    function newSpeechCore() {
+      return new CareSpeechSession({ allowEndSuffix: true });
+    }
+
+    async function saveVoiceRecordAsync(record) {
+      const savedTime = record.date === japanNow().date
+        ? formatRecordTime(record.time)
+        : `${formatDate(record.date)} ${formatRecordTime(record.time)}`;
+      showNotice(`${savedTime}の記録をスプレッドシートへ保存しています…`);
+
+      try {
+        const res = await apiCall('addRecord', record);
+        const saved = res?.record || record;
+        records = sortRecords([...records.filter(r => r.id !== saved.id), saved]);
+        renderHistory();
+        showNotice(`${savedTime}の記録をスプレッドシートに保存しました。次の「記録」を待っています。`);
+      } catch (error) {
+        if (active) {
+          requestStop(`スプレッドシートへの保存に失敗しました（${error.message}）。`);
+        }
+        if (!ui['note-text'].value.trim()) {
+          restoreDraft(record);
+        }
+        showNotice(`スプレッドシートへの保存に失敗しました（${error.message}）。内容を下書きに残しています。`, 'error');
+      }
+    }
+
+    function acceptResults(entry, interim) {
+      while (active === entry && !entry.stopReason) {
+        const snapshot = entry.core.update([...entry.finalSlots, ...interim]);
+        applySpeech(entry, snapshot);
+        if (snapshot.phase !== 'ended') {
+          if (!snapshot.capturedAt && !snapshot.triggerCandidate) entry.finalSlots.length = 0;
+          return;
+        }
+        if (snapshot.hasInterim) return;
+        if (snapshot.discard) {
+          showNotice('入力中の記録を取り消しました。次の「記録」を待っています。');
+        } else if (snapshot.text.trim()) {
+          const draft = getDraft();
+          let record;
+          try { record = buildRecord(draft, { author: currentAuthor }); }
+          catch (error) { requestStop(error.message); return; }
+          saveVoiceRecordAsync(record);
+        } else {
+          showNotice('内容がなかったため、次の「記録」を待っています。');
+        }
+        entry.finalSlots.splice(0, snapshot.endIndex + 1);
+        entry.core = newSpeechCore();
+        resetDraft();
+        source = 'voice';
+        if (!entry.finalSlots.length && !interim.length) return;
+      }
+    }
+
+    function connectSpeech(entry, initial = false) {
+      if (active !== entry || document.hidden) return;
+      let recognition;
+      try { recognition = new SpeechAPI(); }
+      catch { finishSession(entry, '音声認識を準備できませんでした。ページを開き直してください。'); return; }
+      recognition.lang = 'ja-JP';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      entry.recognition = recognition;
+      let seenFinals = 0;
+      let startedAt = 0;
+      stage = initial ? 'starting' : 'reconnecting';
+      renderControls();
+      const isCurrent = () => active === entry && entry.recognition === recognition;
+      recognition.onstart = () => {
+        if (!isCurrent() || entry.stopReason) return;
+        clearTimeout(entry.watchdog);
+        startedAt = Date.now();
+        stage = 'listening';
+        if (initial) showNotice('');
+        renderControls();
+      };
+      recognition.onresult = event => {
+        if (!isCurrent()) return;
+        if (document.hidden && !entry.stopReason) {
+          requestStop('画面を離れたため、音声待機を停止しました。');
+          if (!isCurrent()) return;
+        }
+        const results = Array.from(event.results, item => ({ transcript: item[0]?.transcript || '', isFinal: item.isFinal }));
+        const finals = results.filter(item => item.isFinal);
+        if (finals.length < seenFinals) return;
+        entry.finalSlots.push(...finals.slice(seenFinals));
+        seenFinals = finals.length;
+        const interim = results.filter(item => !item.isFinal);
+        if (entry.stopReason) {
+          if (entry.keepDrain && entry.core.snapshot().phase !== 'ended') {
+            applySpeech(entry, entry.core.update([...entry.finalSlots, ...interim]));
+          }
+        } else {
+          acceptResults(entry, interim);
+        }
+      };
+      recognition.onerror = event => {
+        if (!isCurrent() || entry.stopReason || event.error === 'no-speech') return;
+        entry.error = speechErrors[event.error] || '音声認識を続けられませんでした。もう一度始めるか、手入力をご利用ください。';
+        requestStop(entry.error);
+      };
+      recognition.onend = () => {
+        if (!isCurrent()) return;
+        clearTimeout(entry.watchdog);
+        entry.recognition = null;
+        if (entry.stopReason || document.hidden) {
+          finishSession(entry, entry.stopReason || '画面を離れたため、音声待機を停止しました。');
+          return;
+        }
+        if (entry.error) {
+          finishSession(entry, entry.error);
+          return;
+        }
+        const snapshot = entry.core.snapshot();
+        if (snapshot.hasInterim && snapshot.text.trim()) {
+          finishSession(entry, '音声認識が途切れ、確定していない内容があります。');
+          return;
+        }
+        entry.quickEnds = startedAt && Date.now() - startedAt >= 1500 ? 0 : entry.quickEnds + 1;
+        if (entry.quickEnds >= 3) {
+          finishSession(entry, '音声待機を続けられませんでした。もう一度「音声待機を始める」を押してください。');
+          return;
+        }
+        stage = 'reconnecting';
+        renderControls();
+        entry.retry = setTimeout(() => connectSpeech(entry), 500);
+      };
+      entry.watchdog = setTimeout(() => {
+        if (!isCurrent()) return;
+        entry.error = 'マイクを開始できませんでした。ブラウザのマイク許可設定をご確認ください。';
+        try { recognition.abort(); } catch {}
+        finishSession(entry, entry.error);
+      }, 20000);
+      try {
+        recognition.start();
+      } catch {
+        entry.error = '音声入力を開始できませんでした。ページを開き直すか、手入力をご利用ください。';
+        finishSession(entry, entry.error);
+      }
+    }
+
+    function startSpeech() {
+      if (active || !SpeechAPI || document.hidden || isMutating) return;
+      if (hasDraft()) {
+        showNotice('入力中の内容を保存するか、クリアしてから音声待機を始めてください。', 'warning');
+        return;
+      }
+      const entry = { core: newSpeechCore(), finalSlots: [], recognition: null, error: '', stopReason: '', watchdog: null, retry: null, quickEnds: 0 };
+      active = entry;
+      source = 'voice';
+      showNotice('マイクの使用を求められたら、許可してください。');
+      connectSpeech(entry, true);
+      navigator.wakeLock?.request('screen').then(lock => {
+        if (active === entry && !document.hidden) wakeLock = lock;
+        else lock.release().catch(() => {});
+      }).catch(() => {});
+    }
+
+    function formatDate(date) {
+      const [year, month, day] = date.split('-');
+      return `${year}年${Number(month)}月${Number(day)}日`;
+    }
+
+    async function syncRecords(showFeedback = false) {
+      isLoading = true;
+      loadError = '';
+      renderControls();
+      renderHistory();
+      try {
+        const res = await apiCall('getTodayRecords');
+        records = sortRecords(res?.records || []);
+        if (showFeedback) showNotice('スプレッドシートから最新の記録を読み込みました。');
+      } catch (error) {
+        loadError = error.message || '記録を読み込めませんでした。';
+        showNotice(loadError, 'error');
+      } finally {
+        isLoading = false;
+        renderControls();
+        renderHistory();
+      }
+    }
+
+    async function copyRecord(record) {
+      const authorPart = record.author ? `（${record.author}）` : '';
+      const text = `${formatDate(record.date)} ${formatRecordTime(record.time)}${authorPart}(url removed)}`;
+      try { await navigator.clipboard.writeText(text); showNotice('記録をコピーしました。'); }
+      catch { showNotice('コピーを許可されていません。記録の本文を長押ししてコピーしてください。', 'warning'); }
+    }
+
+    function editRecord(record) {
+      if (active || isMutating || !canReplaceDraft()) return;
+      editingId = record.id;
+      editingOriginalDate = record.date;
+      editingExpectedUpdatedAt = record.updatedAt || record.createdAt || '';
+      source = record.source;
+      capturedAt = record.capturedAt;
+      ui['note-date'].value = record.date;
+      ui['note-time'].value = record.time;
+      ui['note-text'].value = record.text;
+      draftEdited = false;
+      showNotice('保存済みの記録を修正しています。終わったら「修正を保存」を押してください。');
+      renderControls();
+      ui['entry-title'].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ui['note-text'].focus({ preventScroll: true });
+    }
+
+    async function deleteRecord(record) {
+      if (active || isMutating) return;
+      if (!window.confirm(`${formatDate(record.date)} ${formatRecordTime(record.time)}の記録を削除しますか？\nスプレッドシートからも削除されます。`)) return;
+      isMutating = true;
+      renderControls();
+      try {
+        await apiCall('deleteRecord', { id: record.id, date: record.date });
+        records = records.filter(item => item.id !== record.id);
+        if (editingId === record.id) resetDraft();
+        renderHistory();
+        showNotice('記録を削除しました。');
+      } catch (error) {
+        showNotice(`削除できませんでした（${error.message}）。`, 'error');
+      } finally {
+        isMutating = false;
+        renderControls();
+      }
+    }
+
+    function renderHistory() {
+      const todayRecords = records.filter(record => record.date === japanNow().date);
+      ui['record-count'].textContent = `${todayRecords.length}件`;
+      ui['empty-state'].hidden = todayRecords.length > 0;
+      if (isLoading && !todayRecords.length) {
+        ui['empty-state'].querySelector('h3').textContent = '読み込み中…';
+        ui['empty-state'].querySelector('p').textContent = 'スプレッドシートから今日の記録を取得しています。';
+      } else if (loadError) {
+        ui['empty-state'].querySelector('h3').textContent = '記録を読み込めません';
+        ui['empty-state'].querySelector('p').textContent = loadError;
+      } else {
+        ui['empty-state'].querySelector('h3').textContent = 'まだ記録はありません';
+        ui['empty-state'].querySelector('p').textContent = '保存すると、時刻順にここへ並びます。';
+      }
+      ui['export-button'].disabled = !todayRecords.length;
+      ui['record-list'].replaceChildren();
+      for (const record of sortRecords(todayRecords)) {
+        const item = document.createElement('article'); item.className = 'record-item';
+        const meta = document.createElement('div'); meta.className = 'record-meta';
+        const time = document.createElement('time'); time.className = 'record-time'; time.dateTime = record.recordedAt; time.textContent = formatRecordTime(record.time);
+        const date = document.createElement('span'); date.className = 'record-date'; date.textContent = formatDate(record.date);
+        meta.append(time, date);
+        if (record.author) {
+          const author = document.createElement('span'); author.className = 'record-author'; author.textContent = record.author;
+          meta.append(author);
+        }
+        if (record.source === 'demo') {
+          const tag = document.createElement('span'); tag.className = 'record-source'; tag.textContent = '入力例';
+          meta.append(tag);
+        }
+        const text = document.createElement('p'); text.className = 'record-text'; text.textContent = record.text;
+        const actions = document.createElement('div'); actions.className = 'record-actions';
+        for (const [label, action, extra] of [
+          ['コピー', () => copyRecord(record), ''],
+          ['修正', () => editRecord(record), ''],
+          ['削除', () => deleteRecord(record), 'delete-button']
+        ]) {
+          const button = document.createElement('button'); button.type = 'button'; button.className = `text-button ${extra}`; button.textContent = label;
+          button.setAttribute('aria-label', `${formatDate(record.date)} ${formatRecordTime(record.time)}の記録を${label}`);
+          if (label !== 'コピー') { button.dataset.recordMutation = 'true'; button.disabled = !!active || isMutating; }
+          button.addEventListener('click', action); actions.append(button);
+        }
+        item.append(meta, text, actions); ui['record-list'].append(item);
+      }
+    }
+
+    /* ============================================================
+     * イベントバインド
+     * ============================================================ */
+    ui['mic-button'].addEventListener('click', () => active ? requestStop() : startSpeech());
+
+    function triggerButtonStart() {
+      if (isMutating) return;
+      if (!active) {
+        startSpeech();
+        if (!active) return;
+      }
+      const entry = active;
+      if (entry.core.snapshot().capturedAt) return;
+      entry.finalSlots.push({ transcript: '記録', isFinal: true });
+      acceptResults(entry, []);
+      showNotice('入力モードを開始しました。話したあと「記録終了」と言うか「保存」ボタンを押してください。');
+    }
+
+    function triggerButtonSave() {
+      const entry = active;
+      if (!entry || isMutating) return;
+      const snapshot = entry.core.snapshot();
+      if (!snapshot.capturedAt) return;
+      const currentText = ui['note-text'].value.trim();
+      if (!currentText) {
+        showNotice('保存する内容がありません。話してから「保存」を押してください。', 'warning');
+        return;
+      }
+      fillTime(capturedAt || Date.now());
+      const draft = getDraft();
+      let record;
+      try { record = buildRecord(draft, { author: currentAuthor }); }
+      catch (error) { showNotice(error.message, 'error'); return; }
+      saveVoiceRecordAsync(record);
+      // Reset current voice utterance and keep listening for next entry
+      entry.finalSlots.length = 0;
+      entry.core = newSpeechCore();
+      resetDraft();
+      source = 'voice';
+      try { entry.recognition?.stop(); } catch {}
+    }
+
+    function triggerButtonDiscard() {
+      const entry = active;
+      if (!entry || isMutating) return;
+      if (!entry.core.snapshot().capturedAt) return;
+      entry.finalSlots.length = 0;
+      entry.core = newSpeechCore();
+      resetDraft();
+      source = 'voice';
+      showNotice('入力中の記録を取り消しました。次の「記録」または「入力開始」を待っています。');
+      try { entry.recognition?.stop(); } catch {}
+    }
+
+    ui['voice-start-btn'].addEventListener('click', triggerButtonStart);
+    ui['voice-save-btn'].addEventListener('click', triggerButtonSave);
+    ui['voice-discard-btn'].addEventListener('click', triggerButtonDiscard);
+    ui['manual-button'].addEventListener('click', () => {
+      fillTime(); if (source !== 'demo') source = 'manual';
+      renderControls(); showNotice('時刻と内容を入力してください。本文ではキーボードの音声入力も使えます。'); ui['note-text'].focus();
+    });
+    ui['demo-button'].addEventListener('click', () => {
+      if (!canReplaceDraft()) return;
+      resetDraft(); source = 'demo'; const today = japanNow(); ui['note-date'].value = today.date; ui['note-time'].value = '13:15';
+      ui['note-text'].value = '水分150ミリリットル摂取。むせ込みなし。'; draftEdited = true;
+      showNotice('入力例を表示しました。音声認識は実行していません。時刻と本文を直して保存も試せます。'); renderControls();
+    });
+    ui['clear-button'].addEventListener('click', () => {
+      if (ui['note-text'].value.trim() && !window.confirm('入力中の内容をクリアしますか？ 保存した記録は一覧に残ります。')) return;
+      resetDraft(); showNotice('入力欄をクリアしました。');
+    });
+    ui['refresh-button'].addEventListener('click', () => syncRecords(true));
+    for (const id of ['note-date', 'note-time', 'note-text']) {
+      ui[id].addEventListener('input', () => { draftEdited = true; renderControls(); });
+    }
+
+    ui['record-form'].addEventListener('submit', async event => {
+      event.preventDefault();
+      if (active || isMutating) return;
+      const draft = getDraft();
+      const error = validateDraft(draft);
+      if (error) { showNotice(error, 'error'); return; }
+
+      let record;
+      try {
+        const old = editingId ? records.find(item => item.id === editingId) : null;
+        record = buildRecord(draft, {
+          id: editingId || undefined,
+          now: old?.createdAt || Date.now(),
+          author: currentAuthor,
+        });
+      } catch (err) { showNotice(err.message, 'error'); return; }
+
+      const wasEdit = !!editingId;
+      isMutating = true;
+      renderControls();
+      try {
+        let res;
+        if (wasEdit) {
+          res = await apiCall('updateRecord', {
+            ...record,
+            originalDate: editingOriginalDate || record.date,
+            expectedUpdatedAt: editingExpectedUpdatedAt || '',
+          });
+        } else {
+          res = await apiCall('addRecord', record);
+        }
+        const saved = res?.record || record;
+        records = sortRecords([...records.filter(item => item.id !== saved.id), saved]);
+        resetDraft();
+        renderHistory();
+        showNotice(`${formatRecordTime(saved.time)}の記録を${wasEdit ? '修正して' : ''}スプレッドシートに保存しました。`);
+      } catch (err) {
+        showNotice(err.message || '保存に失敗しました。', 'error');
+      } finally {
+        isMutating = false;
+        renderControls();
+      }
+    });
+
+    ui['export-button'].addEventListener('click', () => {
+      const date = japanNow().date;
+      const todayRecords = records.filter(record => record.date === date);
+      if (!todayRecords.length) return;
+      const blob = new Blob([recordsToCsv(sortRecords(todayRecords))], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = `koe-records-${date}.csv`;
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showNotice('CSVの書き出しを開始しました。ダウンロード先をご確認ください。');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && active) requestStop('画面を離れたため、音声待機を停止しました。');
+      if (!document.hidden) updateToday();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (!active) return;
+      const entry = active;
+      const { recognition } = entry;
+      finishSession(entry, '画面を離れたため、音声待機を停止しました。');
+      try { recognition?.abort(); } catch {}
+    });
+
+    window.addEventListener('beforeunload', event => {
+      if (active || (draftEdited && ui['note-text'].value.trim())) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+
+    function updateToday() {
+      const now = new Date();
+      const { date } = japanNow(now);
+      if (displayedDate === date) return;
+      const changed = Boolean(displayedDate);
+      displayedDate = date;
+      ui.today.dateTime = date;
+      ui.today.textContent = dateFormatter.format(now);
+      if (changed && currentAuthor) {
+        syncRecords(false);
+      } else {
+        renderHistory();
+      }
+    }
+
+    /* ============================================================
+     * 起動処理（保存済みの入力者名・合言葉があれば自動で開始）
+     * ============================================================ */
+    function boot() {
+      updateToday();
+      setInterval(updateToday, 1000);
+      renderControls();
+
+      if (!APP_CONFIG.GAS_API_URL || APP_CONFIG.GAS_API_URL.startsWith('YOUR_')) {
+        showSetupGate('初期設定が未完了です。index.html 内の APP_CONFIG.GAS_API_URL に GAS のウェブアプリURLを設定してください。');
+        return;
+      }
+
+      const savedAuthor = storage ? (storage.getItem(STORAGE_KEYS.AUTHOR) || '') : '';
+      const savedPass = storage ? (storage.getItem(STORAGE_KEYS.PASSCODE) || '') : '';
+      if (savedAuthor) {
+        currentAuthor = savedAuthor;
+        currentPasscode = savedPass;
+        showWorkspace();
+        syncRecords(false);
+      } else {
+        showSetupGate('');
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
