@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!doctype html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -13,6 +13,9 @@
   <style>
     :root{color-scheme:light;--ink:#164f46;--muted:#65716e;--line:#d5ddda;--mint:#f0f7f4;--danger:#a53532;--focus:#217b6c;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:#fff;font-size:16px;font-synthesis:none}
     .form-actions[hidden]{display:none}
+    .mic-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .sound-toggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;color:var(--ink);background:#fff;border:1px solid #b8cbc3;border-radius:999px;padding:5px 12px;min-height:34px;white-space:nowrap}
+    .sound-toggle[aria-pressed="false"]{color:var(--muted);background:#f4f7f5;border-color:var(--line)}
     .voice-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
     .voice-quick-actions .button{min-height:48px;padding:8px 10px;font-size:15px}
     .voice-quick-actions .danger-btn{background:#fff;border:1px solid #c98a86;color:var(--danger)}
@@ -70,7 +73,10 @@
       <section class="entry" aria-labelledby="entry-title">
         <h2 id="entry-title">新しい記録</h2>
         <div class="voice-panel" id="voice-panel">
-          <p class="mic-status" id="mic-status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="mic-label">マイクは停止中</span></p>
+          <div class="mic-status-row">
+            <p class="mic-status" id="mic-status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="mic-label">マイクは停止中</span></p>
+            <button id="sound-toggle-btn" class="sound-toggle" type="button" aria-pressed="true">効果音 ON</button>
+          </div>
           <p id="voice-instruction">「記録」と話してから、内容を続けてください。</p>
           <button id="mic-button" class="button primary mic-button" type="button">
             <svg class="icon" aria-hidden="true"><use id="mic-use" href="#icon-mic"/></svg><span id="mic-button-text">音声待機を始める</span>
@@ -315,6 +321,7 @@
     const STORAGE_KEYS = {
       AUTHOR: 'koe-care-notes:author:v1',
       PASSCODE: 'koe-care-notes:passcode:v1',
+      SOUND: 'koe-care-notes:sound:v1',
     };
     const JAPAN_FORMATTER = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Tokyo',
@@ -467,7 +474,7 @@
     const ui = Object.fromEntries([
       'today','auth-status','user-badge','switch-user-button','setup-gate','setup-form',
       'setup-author','setup-passcode','setup-error','setup-submit','workspace',
-      'entry-title','voice-panel','mic-label','voice-instruction','mic-button',
+      'entry-title','voice-panel','mic-label','sound-toggle-btn','voice-instruction','mic-button',
       'mic-button-text','mic-use','voice-start-btn','voice-save-btn','voice-discard-btn','manual-button','demo-button','notice','record-form',
       'note-date','note-time','note-text','draft-source','clear-button','save-button',
       'record-count','refresh-button','empty-state','record-list','export-button'
@@ -495,6 +502,101 @@
     let draftEdited = false;
     let displayedDate;
     let wakeLock;
+    let lastChimedCapturedAt = null;
+
+    /* ============================================================
+     * 効果音エンジン（Web Audio API・iOS Safari / Chrome対応）
+     * ============================================================ */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let soundEnabled = true;
+    if (storage) {
+      try {
+        if (storage.getItem(STORAGE_KEYS.SOUND) === 'off') soundEnabled = false;
+      } catch {}
+    }
+
+    function renderSoundToggle() {
+      if (!ui['sound-toggle-btn']) return;
+      ui['sound-toggle-btn'].setAttribute('aria-pressed', String(soundEnabled));
+      ui['sound-toggle-btn'].textContent = soundEnabled ? '🔊 効果音 ON' : '🔇 効果音 OFF';
+    }
+
+    function unlockAudio() {
+      if (!AudioCtx) return null;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        // iOSのAudioContextロック解除用に1サンプル無音を再生
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch {}
+      return audioCtx;
+    }
+
+    function scheduleTone(ctx, freq, startOffset, duration, peakGain = 0.18, waveType = 'sine') {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSound(type) {
+      if (!soundEnabled || !AudioCtx) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (type === 'start') {
+          // 録音開始：明るい上昇2音「ピピッ♪」
+          scheduleTone(audioCtx, 880, 0.0, 0.075, 0.18, 'sine');
+          scheduleTone(audioCtx, 1174.66, 0.09, 0.095, 0.2, 'sine');
+        } else if (type === 'saved') {
+          // 保存完了：心地よい完了チャイム「ポーン♪」
+          scheduleTone(audioCtx, 523.25, 0.0, 0.14, 0.16, 'sine');
+          scheduleTone(audioCtx, 659.25, 0.07, 0.16, 0.16, 'sine');
+          scheduleTone(audioCtx, 783.99, 0.14, 0.28, 0.2, 'sine');
+        } else if (type === 'discard') {
+          // 途中削除：軽い下降2音「ポンッ↓」
+          scheduleTone(audioCtx, 520, 0.0, 0.08, 0.16, 'sine');
+          scheduleTone(audioCtx, 340, 0.09, 0.12, 0.16, 'sine');
+        } else if (type === 'error') {
+          // エラー・保存失敗：低めの注意音2回「ブッ、ブッ」
+          scheduleTone(audioCtx, 220, 0.0, 0.11, 0.2, 'triangle');
+          scheduleTone(audioCtx, 196, 0.14, 0.15, 0.2, 'triangle');
+        }
+      } catch {}
+    }
+
+    renderSoundToggle();
+    ui['sound-toggle-btn'].addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (storage) {
+        try { storage.setItem(STORAGE_KEYS.SOUND, soundEnabled ? 'on' : 'off'); } catch {}
+      }
+      renderSoundToggle();
+      if (soundEnabled) {
+        unlockAudio();
+        playSound('start');
+        showNotice('効果音をONにしました（録音開始・保存完了・削除時に音が鳴ります）。');
+      } else {
+        showNotice('効果音をOFFにしました。');
+      }
+    });
 
     function showSetupError(msg) {
       ui['setup-error'].textContent = msg || '';
@@ -657,6 +759,10 @@
       if (active !== entry) return;
       ui['note-text'].value = snapshot.text;
       if (snapshot.capturedAt) {
+        if (snapshot.capturedAt !== lastChimedCapturedAt) {
+          lastChimedCapturedAt = snapshot.capturedAt;
+          playSound('start');
+        }
         capturedAt = snapshot.capturedAt;
         const { date, time } = japanNow(capturedAt);
         ui['note-date'].value = date;
@@ -726,6 +832,7 @@
         const saved = res?.record || record;
         records = sortRecords([...records.filter(r => r.id !== saved.id), saved]);
         renderHistory();
+        playSound('saved');
         showNotice(`${savedTime}の記録をスプレッドシートに保存しました。次の「記録」を待っています。`);
       } catch (error) {
         if (active) {
@@ -734,6 +841,7 @@
         if (!ui['note-text'].value.trim()) {
           restoreDraft(record);
         }
+        playSound('error');
         showNotice(`スプレッドシートへの保存に失敗しました（${error.message}）。内容を下書きに残しています。`, 'error');
       }
     }
@@ -748,6 +856,7 @@
         }
         if (snapshot.hasInterim) return;
         if (snapshot.discard) {
+          playSound('discard');
           showNotice('入力中の記録を取り消しました。次の「記録」を待っています。');
         } else if (snapshot.text.trim()) {
           const draft = getDraft();
@@ -811,6 +920,7 @@
       };
       recognition.onerror = event => {
         if (!isCurrent() || entry.stopReason || event.error === 'no-speech') return;
+        playSound('error');
         entry.error = speechErrors[event.error] || '音声認識を続けられませんでした。もう一度始めるか、手入力をご利用ください。';
         requestStop(entry.error);
       };
@@ -987,9 +1097,10 @@
     /* ============================================================
      * イベントバインド
      * ============================================================ */
-    ui['mic-button'].addEventListener('click', () => active ? requestStop() : startSpeech());
+    ui['mic-button'].addEventListener('click', () => { unlockAudio(); active ? requestStop() : startSpeech(); });
 
     function triggerButtonStart() {
+      unlockAudio();
       if (isMutating) return;
       if (!active) {
         startSpeech();
@@ -1003,6 +1114,7 @@
     }
 
     function triggerButtonSave() {
+      unlockAudio();
       const entry = active;
       if (!entry || isMutating) return;
       const snapshot = entry.core.snapshot();
@@ -1034,6 +1146,8 @@
       entry.core = newSpeechCore();
       resetDraft();
       source = 'voice';
+      unlockAudio();
+      playSound('discard');
       showNotice('入力中の記録を取り消しました。次の「記録」または「入力開始」を待っています。');
       try { entry.recognition?.stop(); } catch {}
     }
@@ -1062,6 +1176,7 @@
 
     ui['record-form'].addEventListener('submit', async event => {
       event.preventDefault();
+      unlockAudio();
       if (active || isMutating) return;
       const draft = getDraft();
       const error = validateDraft(draft);
