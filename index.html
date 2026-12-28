@@ -13,6 +13,9 @@
   <style>
     :root{color-scheme:light;--ink:#164f46;--muted:#65716e;--line:#d5ddda;--mint:#f0f7f4;--danger:#a53532;--focus:#217b6c;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:#fff;font-size:16px;font-synthesis:none}
     .form-actions[hidden]{display:none}
+    .setup-field select{color:#183c35;background:#fff;border:1px solid #9eaaa5;border-radius:7px;width:100%;font-size:16px;height:50px;padding:10px 12px;margin-top:5px}
+    .client-field{margin-top:12px}
+    .record-client{background:#fff3e0;color:#8c4a08;border:1px solid #f0cba0;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px}
     .mic-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .sound-toggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;color:var(--ink);background:#fff;border:1px solid #b8cbc3;border-radius:999px;padding:5px 12px;min-height:34px;white-space:nowrap}
     .sound-toggle[aria-pressed="false"]{color:var(--muted);background:#f4f7f5;border-color:var(--line)}
@@ -54,6 +57,10 @@
       <h2>利用設定（初回のみ）</h2>
       <p>入力者名と合言葉を入力してください。この端末に保存されるため、次回からは入力不要ですぐ使えます。</p>
       <form id="setup-form" novalidate>
+        <div class="setup-field" id="setup-staff-wrap" hidden>
+          <label for="setup-staff-select">職員名簿から選択</label>
+          <select id="setup-staff-select"></select>
+        </div>
         <div class="setup-field">
           <label for="setup-author">入力者名</label>
           <input id="setup-author" type="text" maxlength="60" placeholder="例：上村" autocomplete="name" required>
@@ -98,6 +105,10 @@
           <div class="date-time-fields">
             <label for="note-date">日付<input id="note-date" name="date" type="date" min="0001-01-01" max="9999-12-31" required></label>
             <label for="note-time">時刻 <span class="label-aside">日本時間</span><input id="note-time" name="time" type="time" step="60" required></label>
+          </div>
+          <div class="client-field">
+            <label for="note-client">対象利用者 <span class="label-aside">任意・本文から自動抽出</span><input id="note-client" name="targetClient" type="text" list="client-datalist" maxlength="200" placeholder="空欄でも保存できます（例：齋藤 花子）"></label>
+            <datalist id="client-datalist"></datalist>
           </div>
           <label class="body-label" for="note-text">記録内容 <span id="draft-source" class="label-aside"></span></label>
           <textarea id="note-text" name="text" rows="5" maxlength="10000" placeholder="話した内容がここに表示されます。" required></textarea>
@@ -399,6 +410,7 @@
         time: draft.time,
         text: draft.text.trim(),
         author: author,
+        targetClient: String(draft.targetClient || '').trim(),
         source: SOURCES.has(draft.source) ? draft.source : 'manual',
         capturedAt: isTimestamp(draft.capturedAt) ? draft.capturedAt : null,
         createdAt,
@@ -416,10 +428,11 @@
     function recordsToCsv(records) {
       const sourceNames = { voice: '音声', manual: '手入力', demo: 'デモ' };
       const rows = [
-        ['日付', '時刻', '記録内容', '入力者', '入力方法', '保存日時'],
+        ['日付', '時刻', '対象利用者', '記録内容', '入力者', '入力方法', '保存日時'],
         ...records.map(record => [
           record.date,
           record.time,
+          record.targetClient || '',
           record.text,
           record.author || '',
           sourceNames[record.source] ?? '手入力',
@@ -473,10 +486,10 @@
     const $ = id => document.getElementById(id);
     const ui = Object.fromEntries([
       'today','auth-status','user-badge','switch-user-button','setup-gate','setup-form',
-      'setup-author','setup-passcode','setup-error','setup-submit','workspace',
+      'setup-staff-wrap','setup-staff-select','setup-author','setup-passcode','setup-error','setup-submit','workspace',
       'entry-title','voice-panel','mic-label','sound-toggle-btn','voice-instruction','mic-button',
       'mic-button-text','mic-use','voice-start-btn','voice-save-btn','voice-discard-btn','manual-button','demo-button','notice','record-form',
-      'note-date','note-time','note-text','draft-source','clear-button','save-button',
+      'note-date','note-time','note-client','client-datalist','note-text','draft-source','clear-button','save-button',
       'record-count','refresh-button','empty-state','record-list','export-button'
     ].map(id => [id, $(id)]));
 
@@ -503,6 +516,236 @@
     let displayedDate;
     let wakeLock;
     let lastChimedCapturedAt = null;
+    let staffMaster = [];
+    let clientMaster = [];
+
+    /* ============================================================
+     * マスタ連携：職員プルダウン & 利用者名誤変換補正・自動抽出
+     * （「苗字＋さん」「フルネーム＋さん」両対応）
+     * ============================================================ */
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function applyMastersData(data) {
+      if (Array.isArray(data?.staff)) {
+        staffMaster = data.staff.map(s => String(s || '').trim()).filter(Boolean);
+      }
+      if (Array.isArray(data?.clients)) {
+        clientMaster = data.clients.filter(c => c && (c.fullName || c.surname));
+      }
+      renderStaffOptions();
+      renderClientDatalist();
+    }
+
+    function renderStaffOptions() {
+      const wrap = ui['setup-staff-wrap'];
+      const sel = ui['setup-staff-select'];
+      if (!wrap || !sel) return;
+      if (!staffMaster.length) {
+        wrap.hidden = true;
+        return;
+      }
+      wrap.hidden = false;
+      sel.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '▼ 名簿から選択（または下で手入力）';
+      sel.append(placeholder);
+      for (const name of staffMaster) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.append(opt);
+      }
+      if (staffMaster.includes(ui['setup-author'].value.trim())) {
+        sel.value = ui['setup-author'].value.trim();
+      }
+    }
+
+    function renderClientDatalist() {
+      const dl = ui['client-datalist'];
+      if (!dl) return;
+      dl.replaceChildren();
+      for (const c of clientMaster) {
+        const opt = document.createElement('option');
+        opt.value = c.fullName;
+        dl.append(opt);
+      }
+    }
+
+    if (ui['setup-staff-select']) {
+      ui['setup-staff-select'].addEventListener('change', () => {
+        if (ui['setup-staff-select'].value) {
+          ui['setup-author'].value = ui['setup-staff-select'].value;
+        }
+      });
+    }
+
+    function katakanaToHiragana(str) {
+      return String(str || '').replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    }
+
+    function hiraganaToKatakana(str) {
+      return String(str || '').replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+    }
+
+    function stripHonorificSuffix(str) {
+      return String(str || '').trim().replace(/(さん|様|さま|ちゃん|くん)$/u, '').trim();
+    }
+
+    function processClientNames(rawText) {
+      let text = String(rawText || '');
+      if (!text || !clientMaster.length) {
+        return { text, targetClient: '', corrected: false };
+      }
+
+      // pattern -> Map(fullName -> replacement)
+      const patternMap = new Map();
+      const addRule = (rawPattern, replacement, fullName) => {
+        const pat = stripHonorificSuffix(rawPattern);
+        if (!pat) return;
+        const variants = new Set([pat]);
+        const hira = katakanaToHiragana(pat);
+        const kata = hiraganaToKatakana(pat);
+        if (hira !== pat) variants.add(hira);
+        if (kata !== pat) variants.add(kata);
+        for (const v of variants) {
+          if (!patternMap.has(v)) patternMap.set(v, new Map());
+          if (!patternMap.get(v).has(fullName)) {
+            patternMap.get(v).set(fullName, replacement);
+          }
+        }
+      };
+
+      for (const c of clientMaster) {
+        const fullName = String(c.fullName || '').trim();
+        const fullCompact = fullName.replace(/[\s　]+/g, '');
+        const surname = String(c.surname || fullName.split(/[\s　]+/)[0] || fullName).trim();
+        const givenName = fullCompact.startsWith(surname) && fullCompact.length > surname.length
+          ? fullCompact.slice(surname.length)
+          : (fullName.split(/[\s　]+/)[1] || '');
+        const rawAliases = Array.isArray(c.aliases)
+          ? c.aliases.map(stripHonorificSuffix).filter(Boolean)
+          : [];
+
+        // 1. 正式名・苗字・下の名前（漢字そのまま）
+        if (fullName) addRule(fullName, fullCompact, fullName);
+        if (fullCompact && fullCompact !== fullName) addRule(fullCompact, fullCompact, fullName);
+        if (surname && surname !== fullCompact) addRule(surname, surname, fullName);
+        if (givenName && givenName !== fullCompact) addRule(givenName, givenName, fullName);
+
+        // 2. カナ3点セット（苗字カナ + 下の名前カナ = フルネームカナ）を自動判別
+        const aliasSetHira = new Set(rawAliases.map(a => katakanaToHiragana(a.replace(/[\s　]+/g, ''))));
+        const surnameKanaSet = new Set();
+        const givenKanaSet = new Set();
+        const fullKanaSet = new Set();
+        for (const a of rawAliases) {
+          const ah = katakanaToHiragana(a.replace(/[\s　]+/g, ''));
+          for (const b of rawAliases) {
+            if (a === b) continue;
+            const bh = katakanaToHiragana(b.replace(/[\s　]+/g, ''));
+            if (aliasSetHira.has(ah + bh)) {
+              surnameKanaSet.add(ah);
+              givenKanaSet.add(bh);
+              fullKanaSet.add(ah + bh);
+            }
+          }
+        }
+
+        // 3. C列の読み・誤変換候補を適切な置換先（フルネーム／苗字／下の名前）へマッピング
+        for (const alias of rawAliases) {
+          const aliasCompact = alias.replace(/[\s　]+/g, '');
+          const ah = katakanaToHiragana(aliasCompact);
+          let replacement;
+          if (fullKanaSet.has(ah)) {
+            replacement = fullCompact;
+          } else if (givenKanaSet.has(ah) && givenName) {
+            replacement = givenName;
+          } else if (surnameKanaSet.has(ah)) {
+            replacement = surname;
+          } else {
+            const isKanaOnly = /^[ぁ-んァ-ヶー]+$/.test(aliasCompact);
+            const looksFull = /[\s　]/.test(alias)
+              || (Boolean(givenName) && aliasCompact.includes(givenName))
+              || (isKanaOnly && aliasCompact.length >= 6);
+            replacement = looksFull ? fullCompact : surname;
+          }
+          addRule(alias, replacement, fullName);
+        }
+      }
+
+      // 長い候補から優先して照合（フルネーム → 苗字／下の名前）
+      const sortedPatterns = [...patternMap.keys()].sort((a, b) => b.length - a.length);
+
+      const exactMatched = [];
+      const ambiguousGroups = [];
+      const addExact = (name) => {
+        if (name && !exactMatched.includes(name)) exactMatched.push(name);
+      };
+
+      const HONORIFIC = '(さん|様|さま|ちゃん|くん)';
+      let corrected = false;
+      const tokens = [];
+
+      // 1) 敬称つき（「苗字＋さん」「下の名前＋さん」「フルネーム＋さん」）を補正＆抽出
+      for (const pattern of sortedPatterns) {
+        const candidates = patternMap.get(pattern);
+        const re = new RegExp(escapeRegExp(pattern) + '[\\s　]*' + HONORIFIC, 'g');
+        text = text.replace(re, (match, honorific) => {
+          const entries = [...candidates.entries()];
+          let chosenText = match;
+          if (entries.length === 1) {
+            const [fullName, rep] = entries[0];
+            addExact(fullName);
+            chosenText = rep + honorific;
+          } else {
+            // 同姓・同名の複数候補：漢字表記が共通なら本文は正しく漢字補正しつつ、対象利用者は候補併記
+            const uniqueReps = new Set(entries.map(([, rep]) => rep));
+            if (uniqueReps.size === 1) {
+              chosenText = entries[0][1] + honorific;
+            }
+            ambiguousGroups.push(entries.map(([fullName]) => fullName));
+          }
+          if (chosenText !== match) corrected = true;
+          const idx = tokens.length;
+          tokens.push(chosenText);
+          return `\uE000${idx}\uE001`;
+        });
+      }
+
+      text = text.replace(/\uE000(\d+)\uE001/g, (_, idx) => tokens[Number(idx)]);
+
+      // 2) 敬称なしでも正式フルネームそのものが本文にある場合は対象利用者として抽出
+      for (const c of clientMaster) {
+        const fullName = String(c.fullName || '').trim();
+        const fullCompact = fullName.replace(/[\s　]+/g, '');
+        if (fullCompact.length >= 3 && (text.includes(fullName) || text.includes(fullCompact))) {
+          addExact(fullName);
+        }
+      }
+
+      // 曖昧グループのうち、すでに同文内でフルネーム特定済みの人がいる場合はそちらを採用
+      const finalTargets = [...exactMatched];
+      for (const group of ambiguousGroups) {
+        if (group.some(name => exactMatched.includes(name))) continue;
+        const label = group.join('／') + '（要確認）';
+        if (!finalTargets.includes(label)) finalTargets.push(label);
+      }
+
+      return {
+        text,
+        targetClient: finalTargets.join('、'),
+        corrected,
+      };
+    }
+
+    async function fetchMastersQuietly() {
+      try {
+        const res = await apiCall('getMasters');
+        applyMastersData(res);
+      } catch {}
+    }
 
     /* ============================================================
      * 効果音エンジン（Web Audio API・iOS Safari / Chrome対応）
@@ -638,7 +881,8 @@
       ui['setup-submit'].textContent = '確認中…';
       showSetupError('');
       try {
-        await apiCall('verifyPasscode', {}, passcode);
+        const verifyRes = await apiCall('verifyPasscode', {}, passcode);
+        applyMastersData(verifyRes);
         currentAuthor = author;
         currentPasscode = passcode;
         if (storage) {
@@ -667,6 +911,7 @@
       return {
         date: ui['note-date'].value,
         time: ui['note-time'].value,
+        targetClient: ui['note-client'] ? ui['note-client'].value : '',
         text: ui['note-text'].value,
         source,
         capturedAt,
@@ -715,6 +960,7 @@
       ui['save-button'].disabled = busy || isMutating || !!validateDraft(getDraft());
       ui['note-date'].disabled = busy || isMutating;
       ui['note-time'].disabled = busy || isMutating;
+      if (ui['note-client']) ui['note-client'].disabled = busy || isMutating;
       ui['note-text'].readOnly = busy || isMutating;
       ui['record-form'].hidden = !hasDraft();
       ui['record-form'].querySelector('.form-actions').hidden = busy;
@@ -746,6 +992,7 @@
       capturedAt = record.capturedAt || null;
       ui['note-date'].value = record.date;
       ui['note-time'].value = record.time;
+      if (ui['note-client']) ui['note-client'].value = record.targetClient || '';
       ui['note-text'].value = record.text;
       draftEdited = true;
       renderControls();
@@ -860,6 +1107,9 @@
           showNotice('入力中の記録を取り消しました。次の「記録」を待っています。');
         } else if (snapshot.text.trim()) {
           const draft = getDraft();
+          const processed = processClientNames(draft.text);
+          draft.text = processed.text;
+          if (!draft.targetClient && processed.targetClient) draft.targetClient = processed.targetClient;
           let record;
           try { record = buildRecord(draft, { author: currentAuthor }); }
           catch (error) { requestStop(error.message); return; }
@@ -992,7 +1242,7 @@
       renderControls();
       renderHistory();
       try {
-        const res = await apiCall('getTodayRecords');
+        const [res] = await Promise.all([apiCall('getTodayRecords'), fetchMastersQuietly()]);
         records = sortRecords(res?.records || []);
         if (showFeedback) showNotice('スプレッドシートから最新の記録を読み込みました。');
       } catch (error) {
@@ -1021,6 +1271,7 @@
       capturedAt = record.capturedAt;
       ui['note-date'].value = record.date;
       ui['note-time'].value = record.time;
+      if (ui['note-client']) ui['note-client'].value = record.targetClient || '';
       ui['note-text'].value = record.text;
       draftEdited = false;
       showNotice('保存済みの記録を修正しています。終わったら「修正を保存」を押してください。');
@@ -1070,6 +1321,10 @@
         const time = document.createElement('time'); time.className = 'record-time'; time.dateTime = record.recordedAt; time.textContent = formatRecordTime(record.time);
         const date = document.createElement('span'); date.className = 'record-date'; date.textContent = formatDate(record.date);
         meta.append(time, date);
+        if (record.targetClient) {
+          const clientTag = document.createElement('span'); clientTag.className = 'record-client'; clientTag.textContent = record.targetClient;
+          meta.append(clientTag);
+        }
         if (record.author) {
           const author = document.createElement('span'); author.className = 'record-author'; author.textContent = record.author;
           meta.append(author);
@@ -1126,6 +1381,9 @@
       }
       fillTime(capturedAt || Date.now());
       const draft = getDraft();
+      const processed = processClientNames(draft.text);
+      draft.text = processed.text;
+      if (!draft.targetClient && processed.targetClient) draft.targetClient = processed.targetClient;
       let record;
       try { record = buildRecord(draft, { author: currentAuthor }); }
       catch (error) { showNotice(error.message, 'error'); return; }
@@ -1170,7 +1428,7 @@
       resetDraft(); showNotice('入力欄をクリアしました。');
     });
     ui['refresh-button'].addEventListener('click', () => syncRecords(true));
-    for (const id of ['note-date', 'note-time', 'note-text']) {
+    for (const id of ['note-date', 'note-time', 'note-client', 'note-text']) {
       ui[id].addEventListener('input', () => { draftEdited = true; renderControls(); });
     }
 
@@ -1179,6 +1437,9 @@
       unlockAudio();
       if (active || isMutating) return;
       const draft = getDraft();
+      const processed = processClientNames(draft.text);
+      draft.text = processed.text;
+      if (!draft.targetClient && processed.targetClient) draft.targetClient = processed.targetClient;
       const error = validateDraft(draft);
       if (error) { showNotice(error, 'error'); return; }
 
